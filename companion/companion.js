@@ -154,8 +154,46 @@ function getRandomIdleDelay() {
 }
 
 //waving image preloading
-const waveImage = new Image();
-waveImage.src = currentCompanion.images.wave;
+const companionImageCache = new Map();
+let companionLoadGeneration = 0;
+let waveTimer = null;
+
+function loadCompanionImage(src) {
+    if (!companionImageCache.has(src)) {
+        const promise = new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error(`Failed to load companion image: ${src}`));
+            image.src = src;
+            if (image.complete && image.naturalWidth > 0) resolve(image);
+        });
+        companionImageCache.set(src, promise);
+        promise.catch(() => companionImageCache.delete(src));
+    }
+    return companionImageCache.get(src);
+}
+
+async function prepareCompanionImages(character) {
+    await Promise.all([
+        loadCompanionImage(character.images.idle),
+        loadCompanionImage(character.images.wave)
+    ]);
+}
+
+function preloadRemainingExpressions(character) {
+    const loadOthers = () => {
+        Object.entries(character.images).forEach(([expression, src]) => {
+            if (expression !== 'idle' && expression !== 'wave') {
+                loadCompanionImage(src).catch(() => {});
+            }
+        });
+    };
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(loadOthers);
+    } else {
+        setTimeout(loadOthers, 1000);
+    }
+}
 let hasWaved = false;
 
 function moveCompanion() {  //moving function
@@ -180,7 +218,8 @@ function wave() { //waving function
     const greeting =
         currentCompanion.greetings[currentPage] || `Hi! I'm ${currentCompanion.name}!`;
     speak(greeting);
-    setTimeout(() => {
+    clearTimeout(waveTimer);
+    waveTimer = setTimeout(() => {
         setState("idle");
         setExpression("idle");
     }, 2000);
@@ -221,49 +260,47 @@ function startIdleConversation() {
 }
 
 //function to switch between companions
-function switchCompanion(companionName) {
-    if (!companions[companionName]) {
-        console.error("Companion not found:", companionName);
-        return;
-    }
-    if (currentCompanion === companions[companionName]) {
-        return;
-    }
+async function switchCompanion(companionName) {
+    if (!companions[companionName] || currentCompanion === companions[companionName]) return;
+    const generation = ++companionLoadGeneration;
     clearTimeout(idleTimer);
     clearTimeout(expressionTimer);
     clearTimeout(speechBubbleTimer);
-    
+    clearTimeout(waveTimer);
     currentCompanion = companions[companionName];
     localStorage.setItem("selectedCompanion", companionName);
-    rememberCompanion(currentCompanion.name); //from companion/memory.js, this function stores the last companion in session memory
-    incrementCompanionSwitches(); //from companion/memory.js, this function increments the companion switch count in session memory
-    companion.src = currentCompanion.images.idle;
-    currentState = "idle";
-
-    document.getElementById("companion-container").setAttribute(
-        "data-companion",
-        currentCompanion.name.toLowerCase()
-    );
-
-    speak(
-        currentCompanion.greetings[currentPage] ||
-        `Hi! I'm ${currentCompanion.name}!`
-    );
+    rememberCompanion(currentCompanion.name);
+    incrementCompanionSwitches();
+    container.setAttribute("data-companion", currentCompanion.name.toLowerCase());
+    setState("loading");
+    try {
+        await prepareCompanionImages(currentCompanion);
+    } catch (error) {
+        console.warn("Companion preload failed; falling back to normal image loading.", error);
+    }
+    if (generation !== companionLoadGeneration) return;
+    setExpression("idle");
+    setState("idle");
     wave();
     startIdleConversation();
+    preloadRemainingExpressions(currentCompanion);
 }
 
-//more like the brain function
-function initializeCompanion() {
-    setState('moving')
-       // Set initial companion theme
-    document.getElementById("companion-container").setAttribute(
-        "data-companion",
-        currentCompanion.name.toLowerCase()
-    );
-    moveCompanion();
+async function initializeCompanion() {
+    const generation = ++companionLoadGeneration;
+    container.setAttribute("data-companion", currentCompanion.name.toLowerCase());
+    setState("loading");
+    try {
+        await prepareCompanionImages(currentCompanion);
+    } catch (error) {
+        console.warn("Companion preload failed; falling back to normal image loading.", error);
+    }
+    if (generation !== companionLoadGeneration) return;
     setExpression("idle");
+    setState("moving");
+    moveCompanion();
     startIdleConversation();
+    preloadRemainingExpressions(currentCompanion);
 }
 
 initializeCompanion();

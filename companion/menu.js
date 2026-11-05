@@ -8,7 +8,7 @@ const menuHTML = `
     <div class="menu-header">
         <div class="avatar-container">
             <div class="avatar-glow"></div>
-            <img id="menu-avatar" src="../images/kal/kal_idle.png" alt="Companion Avatar">
+            <img id="menu-avatar" src="../images/kal/kal_idle.webp" alt="Companion Avatar">
             <span class="pulse-indicator"></span>
         </div>
         <div class="profile-meta">
