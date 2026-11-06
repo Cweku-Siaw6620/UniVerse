@@ -1,0 +1,26 @@
+/* Sprite viewport: animation logic and dimensions come from npcAnimations.js. */
+#companion.sprite-hidden { opacity: 0; }
+#companion-sprite {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    display: none;
+    overflow: hidden;
+    background-repeat: no-repeat;
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+}
+#companion-sprite.is-active { display: block; }
+@media (prefers-reduced-motion: reduce) {
+    #companion-sprite { display: none !important; }
+    #companion { opacity: 1 !important; }
+}
+
+#companion-sprite .npc-frame-canvas {
+    display: block;
+    max-width: none;
+    max-height: none;
+    pointer-events: none;
+}

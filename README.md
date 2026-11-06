@@ -105,31 +105,31 @@ MongoDB is used as the primary database with Mongoose for schema modeling.
 
 ### Homepage
 
-![Homepage](screenshots/homepage.png)
+![Homepage](screenshots/homepage.webp)
 
 ---
 
 ### Store Page
 
-![Store](screenshots/store.png)
+![Store](screenshots/store.webp)
 
 ---
 
 ### Product Details
 
-![Product](screenshots/product.png)
+![Product](screenshots/product.webp)
 
 ---
 
 ### Dashboard
 
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/dashboard.webp)
 
 ---
 
 ### Student Verification
 
-![Verification](screenshots/verification.png)
+![Verification](screenshots/verification.webp)
 
 ---
 

@@ -3,6 +3,7 @@ const companionHTML = `
     <div id="companion-container">
         <div id="speech-bubble"></div>
         <img id="companion" alt="UniVerse Companion">
+        <div id="companion-sprite" aria-hidden="true"></div>
     </div>
 `;
 document.body.insertAdjacentHTML( "beforeend" , companionHTML);
@@ -11,9 +12,19 @@ document.body.insertAdjacentHTML( "beforeend" , companionHTML);
 const container = document.getElementById("companion-container");
 const companion = document.getElementById("companion");
 const bubble = document.getElementById("speech-bubble");
+// NPC animation is managed by npcAnimations.js, loaded before this file.
+const npcAnimator = window.NPCAnimations?.create({
+    container,
+    image: companion,
+    sprite: document.getElementById("companion-sprite"),
+    getCharacter: () => currentCompanion.name.toLowerCase(),
+    getState: () => currentState
+});
 
-companion.addEventListener("click", () => {
-    openCompanionMenu();
+container.addEventListener("click", (event) => {
+    if (event.target === companion || event.target.id === "companion-sprite") {
+        openCompanionMenu();
+    }
 });
 
 const companions = {
@@ -108,6 +119,7 @@ function setExpression(expression) {
         );
         companion.src = currentCompanion.images.idle;
     }
+    npcAnimator?.expression(expression);
 }
 
 //function to express an emotion for a certain duration
@@ -132,6 +144,7 @@ function expressAndSpeak(expression, message, duration = 3000) {
 //sets the state of what the agent is at the moment
 function setState(state){
     currentState = state;
+    npcAnimator?.state(state);
 }
 
 //generate random idle message from the list of messages
@@ -267,6 +280,7 @@ async function switchCompanion(companionName) {
     clearTimeout(expressionTimer);
     clearTimeout(speechBubbleTimer);
     clearTimeout(waveTimer);
+    npcAnimator?.stop();
     currentCompanion = companions[companionName];
     localStorage.setItem("selectedCompanion", companionName);
     rememberCompanion(currentCompanion.name);
@@ -279,11 +293,12 @@ async function switchCompanion(companionName) {
         console.warn("Companion preload failed; falling back to normal image loading.", error);
     }
     if (generation !== companionLoadGeneration) return;
-    setExpression("idle");
     setState("idle");
+    setExpression("idle");
     wave();
     startIdleConversation();
     preloadRemainingExpressions(currentCompanion);
+    npcAnimator?.preload(currentCompanion.name.toLowerCase());
 }
 
 async function initializeCompanion() {
@@ -296,11 +311,13 @@ async function initializeCompanion() {
         console.warn("Companion preload failed; falling back to normal image loading.", error);
     }
     if (generation !== companionLoadGeneration) return;
-    setExpression("idle");
+    npcAnimator?.preload(currentCompanion.name.toLowerCase());
     setState("moving");
+    setExpression("idle");
     moveCompanion();
     startIdleConversation();
     preloadRemainingExpressions(currentCompanion);
+    npcAnimator?.preload(currentCompanion.name.toLowerCase());
 }
 
 initializeCompanion();

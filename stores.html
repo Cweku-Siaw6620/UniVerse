@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UniVerse | Stores</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="icon" type="image/png" sizes="32x32" href="/images/logo.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/images/logo.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/logo.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/logo.webp">
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/logo.webp">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/logo.webp">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
    <link rel="stylesheet" href="/stylesheet/stores.css">
@@ -28,7 +28,7 @@
                 <!-- Logo -->
                 <div class="flex items-center">
                     <a href="index.html">
-                        <img src="/images/logo.png"alt="UniVerse Logo" class="h-14 w-14 md:h-16 md:w-16 object-contain"/>
+                        <img src="/images/logo.webp"alt="UniVerse Logo" class="h-14 w-14 md:h-16 md:w-16 object-contain"/>
                     </a>
                 </div>
                 
@@ -62,7 +62,7 @@
                 <!-- Header -->
                 <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100">
                     <div class="flex items-center gap-3">
-                        <img src="/images/logo.png" alt="UniVerse" class="h-10 w-10 object-contain">
+                        <img src="/images/logo.webp" alt="UniVerse" class="h-10 w-10 object-contain">
                     </div>
                     <button id="closeMobileMenu" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
                         <i class="fas fa-times text-gray-500 text-lg"></i>
@@ -131,7 +131,7 @@
     <!-- Hero Section -->
     <section class="relative isolate overflow-hidden pt-20 pb-24 sm:pb-28 margin-bottom-12">
         <div class="absolute inset-0">
-            <img src="/images/storeCover.png" alt="UniVerse marketplace cover" class="h-full w-full object-cover object-right md:object-center">
+            <img src="/images/storeCover.webp" alt="UniVerse marketplace cover" class="h-full w-full object-cover object-right md:object-center">
         </div>
 
         <div class="premium-container mx-auto relative z-10 px-6">
@@ -332,7 +332,7 @@
                 <!-- Brand Info -->
                 <div class="col-span-1 md:col-span-2">
                     <div class="flex items-center mb-6">
-                        <img src="./images/logo.png" alt="UniVerse" class="h-12 w-12 object-contain">
+                        <img src="./images/logo.webp" alt="UniVerse" class="h-12 w-12 object-contain">
                         <span class="ml-4 serif-font text-2xl font-medium text-white">UniVerse</span>
                     </div>
                     <p class="text-white text-opacity-60 max-w-md text-sm leading-relaxed">
@@ -435,7 +435,7 @@
                             };
                             return `
                 <article class="store-card">
-                    <img src="${shop.storeLogo || '/images/placeholder.png'}"
+                    <img src="${shop.storeLogo || '/images/placeholder.webp'}"
                         alt="${escapeHtml(shop.storeName)}"
                         loading="lazy">
 
@@ -589,7 +589,7 @@
            return `
             <div class="featured-card">
                 <div class="featured-card-image-wrap">
-                    <img src="${store.storeBanner || store.storeLogo || '/images/placeholder.png'}" alt="${escapeHtml(store.storeName)}" class="featured-card-cover">
+                    <img src="${store.storeBanner || store.storeLogo || '/images/placeholder.webp'}" alt="${escapeHtml(store.storeName)}" class="featured-card-cover">
                     <span class="featured-card-badge">
                         <i class="fas fa-star"></i> Featured
                     </span>
@@ -597,7 +597,7 @@
                 
                 <!-- Logo is now a sibling of image-wrap, not a child -->
                 <div class="featured-card-logo-wrap">
-                    <img src="${store.storeLogo || '/images/placeholder.png'}" alt="" class="featured-card-logo">
+                    <img src="${store.storeLogo || '/images/placeholder.webp'}" alt="" class="featured-card-logo">
                     ${verifiedHtml}
                 </div>
                 
