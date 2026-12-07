@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse | Spotlight Dashboard</title>
+    <link rel="icon" href="/images/logo.webp">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <link rel="stylesheet" href="../stylesheet/spotlight.css">
+    <script defer src="../javascript/spotlightApi.js"></script>
+    <script defer src="../javascript/spotlightDashboard.js"></script>
+</head>
+<body>
+    <button id="overlay" class="overlay" aria-label="Close navigation" hidden></button>
+    <aside id="sidebar" class="sidebar">
+        <a href="../index.html" class="brand"><img src="/images/logo.webp" alt="UniVerse"></a>
+        <p class="nav-label">SELLER WORKSPACE</p>
+        <nav aria-label="Seller navigation">
+            <a href="./dashboard.html"><i class="ri-dashboard-line"></i> Dashboard</a>
+            <a href="./product.html"><i class="ri-shopping-bag-line"></i> Products</a>
+            <a href="./spotlight-dashboard.html" aria-current="page"><i class="ri-flashlight-line"></i> Spotlight</a>
+            <a href="./analytics.html"><i class="ri-bar-chart-line"></i> Analytics</a>
+            <a href="./settings.html"><i class="ri-settings-3-line"></i> Settings</a>
+        </nav>
+    </aside>
+    <div class="workspace">
+        <header class="topbar">
+            <button id="menu" class="icon-button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><i class="ri-menu-line"></i></button>
+            <div class="store"><img id="store-logo" alt="" hidden><div><strong id="store-name">Loading store…</strong><small id="seller-name">Seller dashboard</small></div></div>
+            <a class="back" href="./dashboard.html">Back to dashboard</a>
+        </header>
+        <main>
+            <div class="heading"><div><span class="eyebrow">SELLER TOOLS / SPOTLIGHT</span><h1>Spotlight</h1><p>Promote your store with 24-hour image and video advertisements.</p></div><button id="refresh" class="button secondary"><i class="ri-refresh-line"></i> Refresh</button></div>
+            <p id="status" role="status" aria-live="polite">Loading Spotlight data…</p>
+            <section class="quota panel" aria-label="Publication allowance">
+                <div><span class="eyebrow" id="plan">CURRENT PLAN</span><h2 id="remaining">—</h2><p>Publications remaining in your rolling 24-hour window.</p><div class="track" role="progressbar" aria-label="Publication allowance used" aria-valuemin="0" aria-valuemax="100" id="progress"><div id="bar"></div></div><p id="quota-note">Checking availability…</p></div>
+                <div class="quota-side"><span>Active advertisements</span><strong id="active">—</strong><button class="button primary" disabled title="Available in Phase 5.3"><i class="ri-add-line"></i> Create post</button><small>Publishing interface coming next</small></div>
+            </section>
+            <section class="metrics" aria-label="Lifetime Spotlight analytics">
+                <article class="panel metric"><i class="ri-eye-line"></i><span>Qualified views</span><strong id="views">—</strong></article>
+                <article class="panel metric"><i class="ri-heart-line"></i><span>Likes</span><strong id="likes">—</strong></article>
+                <article class="panel metric"><i class="ri-whatsapp-line"></i><span>WhatsApp clicks</span><strong id="whatsappClicks">—</strong></article>
+                <article class="panel metric"><i class="ri-store-2-line"></i><span>Store visits</span><strong id="storeVisits">—</strong></article>
+            </section>
+            <section class="panel content"><div class="section-heading"><div><h2>Active posts</h2><p>Advertisements currently visible in Spotlight.</p></div><span class="tag">LIVE DATA</span></div><div id="posts" class="posts"><p>Loading advertisements…</p></div><button id="more" class="button secondary" hidden>Load more</button></section>
+            <section class="panel content"><h2>Lifetime performance</h2><p>Includes expired and deleted advertisements.</p><dl class="details"><div><dt>Published posts</dt><dd id="totalPosts">—</dd></div><div><dt>Impressions</dt><dd id="impressions">—</dd></div><div><dt>Shares</dt><dd id="shares">—</dd></div><div><dt>Product visits</dt><dd id="productVisits">—</dd></div></dl></section>
+            <footer>Media library, publication tools and full history will be added in the next stages.</footer>
+        </main>
+    </div>
+</body>
+</html>

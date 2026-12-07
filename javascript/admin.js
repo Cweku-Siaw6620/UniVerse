@@ -1,6 +1,6 @@
 'use strict';
 // Change only if your API is hosted somewhere else. Relative paths work on universeweb.co.
-const API_BASE = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'https://api.universeweb.co/api' : 'https://api.universeweb.co/api';
+const API_BASE = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'http://localhost:5000/api' : 'http://localhost:5000/api';
 const state = { page: 'overview', overview: null, users: [], stores: [], products: [], events: [], daily: [], publicStores: [], loaded: {}, search: '', filter: 'all', pageNo: 1, size: 12, charts: [], busy: false };
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
