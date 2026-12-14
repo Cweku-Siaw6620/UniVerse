@@ -9,7 +9,7 @@ const redirectPage =
 function handleGoogleLogin(response) {
       const idToken = response.credential;
 
-      fetch('http://localhost:5000/api/auth/google', {
+      fetch('https://api.universeweb.co/api/auth/google', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

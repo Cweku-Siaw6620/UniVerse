@@ -2,7 +2,7 @@
     'use strict';
 
     // Local testing. Change to https://api.universeweb.co before deployment.
-    const API = 'http://localhost:5000';
+    const API = 'https://api.universeweb.co';
     const PAGE_SIZE = 8;
     const VIEW_MS = 3000;
     const MIN_RATIO = 0.5;

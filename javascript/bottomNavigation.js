@@ -7,7 +7,7 @@
     const localHosts = ['localhost', '127.0.0.1', '[::1]'];
     const configuredApi = document.querySelector('meta[name="uv-api-base"]')?.content;
     const API = (configuredApi || (localHosts.includes(location.hostname)
-        ? 'http://localhost:5000'
+        ? 'https://api.universeweb.co'
         : 'https://api.universeweb.co')).replace(/\/+$/, '');
 
     const icons = {

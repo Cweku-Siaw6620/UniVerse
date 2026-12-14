@@ -2,7 +2,7 @@
     'use strict';
 
     // Change this single value to the hosted API URL before deployment.
-    const API = 'http://localhost:5000';
+    const API = 'https://api.universeweb.co';
 
     async function request(path, method = 'GET') {
         const response = await fetch(`${API}${path}`, {

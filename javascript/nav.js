@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
           dropdown.querySelector(`#logoutBtn${isMobile ? 'Mobile' : ''}`).addEventListener('click', async () => {
               try {
-                await fetch('http://localhost:5000/api/auth/logout', {
+                await fetch('https://api.universeweb.co/api/auth/logout', {
                 method: 'POST',
                 credentials: 'include'
                 });
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           });
 
           // Fetch store status and update link
-          fetch(`http://localhost:5000/api/stores/${encodeURIComponent(user.id)}/exists`)
+          fetch(`https://api.universeweb.co/api/stores/${encodeURIComponent(user.id)}/exists`)
               .then(res => res.json())
               .then(result => {
                   const storeLink = dropdown.querySelector('#storeLink');
@@ -316,7 +316,7 @@ async function loadFeaturedProducts() {
   }
 
     try {
-        const res = await fetch("http://localhost:5000/api/products/featured");
+        const res = await fetch("https://api.universeweb.co/api/products/featured");
         const data = await res.json();
         
         if (!data.success || !data.products?.length) {
@@ -379,7 +379,7 @@ async function loadRecentlyViewed() {
             if (!prod?._id) return null;  // ← guard bad entries
 
             try {
-                const res = await fetch(`http://localhost:5000/api/products/id/${encodeURIComponent(prod._id)}`);
+                const res = await fetch(`https://api.universeweb.co/api/products/id/${encodeURIComponent(prod._id)}`);
                 if (!res.ok) return null;  // ← return null on failure
                 return await res.json();
             } catch (err) {
@@ -420,7 +420,7 @@ async function loadMoreYouMayLike() {
 
     try {
         const seedId = viewed[0]._id;
-        const res = await fetch(`http://localhost:5000/api/products/${encodeURIComponent(seedId)}/recommendations?limit=8`);
+        const res = await fetch(`https://api.universeweb.co/api/products/${encodeURIComponent(seedId)}/recommendations?limit=8`);
         if (!res.ok) throw new Error('Failed');
         const data = await res.json();
         const products = (data.products || []).filter(p => p._id !== seedId);
@@ -468,7 +468,7 @@ async function renderRecSection(sectionId, carouselId, leftId, rightId, products
 // ── TRENDING ─────────────────────────────────────────────
 async function loadTrending() {
     try {
-        const res = await fetch("http://localhost:5000/api/recommendations/trending?limit=8");
+        const res = await fetch("https://api.universeweb.co/api/recommendations/trending?limit=8");
         if (!res.ok) throw new Error('Failed');
         const data = await res.json();
         // Need at least 4 so the row doesn't look half empty
@@ -482,7 +482,7 @@ async function loadTrending() {
 // ── NEW RELEASES ─────────────────────────────────────────
 async function loadNewReleases() {
     try {
-        const res = await fetch("http://localhost:5000/api/products/new-releases?limit=8");
+        const res = await fetch("https://api.universeweb.co/api/products/new-releases?limit=8");
         if (!res.ok) throw new Error('Failed');
         const data = await res.json();
         await renderRecSection('newReleasesSection', 'newCarousel', 'newArrowLeft', 'newArrowRight', data.products || [], 4);
@@ -500,7 +500,7 @@ async function loadYouMightNeed() {
         return;
     }
     try {
-        const res = await fetch(`http://localhost:5000/api/products/${encodeURIComponent(viewed[0]._id)}/complementary?limit=8`);
+        const res = await fetch(`https://api.universeweb.co/api/products/${encodeURIComponent(viewed[0]._id)}/complementary?limit=8`);
         if (!res.ok) throw new Error('Failed');
         const data = await res.json();
         const products = (data.products || []).filter(p => !shownRecIds.has(p._id));
@@ -529,7 +529,7 @@ async function loadAllProducts() {
     if (!container) return;
 
     try {
-        const res = await fetch("http://localhost:5000/api/products/all?limit=16");
+        const res = await fetch("https://api.universeweb.co/api/products/all?limit=16");
         if (!res.ok) throw new Error("Failed to fetch");
         const products = await res.json();
 
@@ -587,9 +587,9 @@ async function getWhatsAppLink(product, sellerData) {
     if (!sellerId) return whatsappLink;
     
     try {
-        let sellerRes = await fetch(`http://localhost:5000/api/stores/storeID/${encodeURIComponent(sellerId)}`);
+        let sellerRes = await fetch(`https://api.universeweb.co/api/stores/storeID/${encodeURIComponent(sellerId)}`);
         if (!sellerRes.ok) {
-            sellerRes = await fetch(`http://localhost:5000/api/stores/${encodeURIComponent(sellerId)}`);
+            sellerRes = await fetch(`https://api.universeweb.co/api/stores/${encodeURIComponent(sellerId)}`);
         }
         if (!sellerRes.ok) throw new Error();
         
@@ -682,7 +682,7 @@ async function updateMobileDashboardLink() {
 
     // CASE 2: Logged in — use the existing store ownership endpoint.
     try {
-        const res = await fetch(`http://localhost:5000/api/stores/${encodeURIComponent(user.id)}/exists`);
+        const res = await fetch(`https://api.universeweb.co/api/stores/${encodeURIComponent(user.id)}/exists`);
         const result = await res.json();
 
         if (result.hasStore) {

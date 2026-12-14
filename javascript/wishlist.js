@@ -23,7 +23,7 @@
  */
 
 const UniWishlist = (() => {
-    const API          = 'http://localhost:5000';
+    const API          = 'https://api.universeweb.co';
     const PAGE_URL     = '/components/wishlist.html';
     const LIST_KEY     = 'uv_wishlist';           // [{ id, storeId, ownerId }], newest first
     const SHARE_KEY    = 'uv_wishlist_share';     // { shareId, editKey, title, displayName }
