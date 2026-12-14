@@ -31,7 +31,6 @@
         { key: 'stores', text: 'Stores', path: '/stores.html', icon: 'store' },
         { key: 'spotlight', text: 'Spotlight', path: '/spotlight.html', icon: 'spotlight' },
         { key: 'products', text: 'Products', path: '/homeScreens/allProducts.html', icon: 'bag' },
-        { key: 'blog', text: 'Blog', path: '/blog.html', icon: 'blog' },
         { key: 'guide', text: 'Guide', path: '/userManual.html', icon: 'guide' }
     ];
     const page = mount.dataset.section || '';
