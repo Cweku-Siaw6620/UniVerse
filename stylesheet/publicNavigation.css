@@ -1,0 +1,100 @@
+/* UniVerse public navigation: shared light shell; existing bottom bar remains. */
+.uv-public-header {
+    --uv-nav-text: #302e2b;
+    --uv-nav-muted: #625f59;
+    --uv-nav-active: #905500;
+    --uv-nav-tint: #fff3d8;
+    --uv-nav-accent: #e5a32a;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+    color: var(--uv-nav-text);
+    border-bottom: 1px solid #eeeae3;
+    box-shadow: 0 2px 14px rgb(28 25 23 / 4%);
+    font: 600 13px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0;
+}
+.uv-public-header *, .uv-public-header *::before, .uv-public-header *::after { box-sizing: border-box; }
+.uv-public-header .hidden { display: none !important; }
+.uv-public-bar {
+    max-width: 1440px;
+    min-height: 76px;
+    margin: auto;
+    padding: 8px clamp(16px, 3vw, 42px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+.uv-public-brand { display: inline-flex; flex: none; align-items: center; text-decoration: none; }
+.uv-public-brand img { display: block; width: 56px; height: 56px; object-fit: contain; }
+.uv-public-desktop { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 5px; min-width: 0; }
+.uv-public-header a { text-decoration: none; }
+.uv-public-link, .uv-public-signin, .uv-public-selling {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    color: var(--uv-nav-muted);
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    white-space: nowrap;
+}
+.uv-public-symbol { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; }
+.uv-public-header .uv-public-link svg, .uv-public-header .uv-public-symbol svg,
+.uv-public-signin svg, .uv-public-menu-button svg, .uv-public-close svg { display: block; width: 20px; height: 20px; flex: none; }
+.uv-public-link:hover { background: #f4f2ee; color: #211d18; }
+.uv-public-link[aria-current="page"] {
+    color: var(--uv-nav-active);
+    background: var(--uv-nav-tint);
+    font-weight: 750;
+    box-shadow: inset 0 -3px var(--uv-nav-accent);
+}
+.uv-public-signin, .uv-public-selling { color: #fff; background: #211f1b; justify-content: center; }
+.uv-public-desktop .uv-public-signin, .uv-public-desktop > .relative { margin-left: 8px; }
+.uv-public-signin:hover, .uv-public-selling:hover { background: #483422; color: #fff; }
+.uv-public-header :is(a, button, img[tabindex]):focus-visible { outline: 2px solid #bd7b12; outline-offset: 3px; }
+.uv-public-menu-button, .uv-public-close {
+    appearance: none; background: transparent; color: #2d2a25;
+    border: 1px solid transparent; border-radius: 10px;
+    width: 44px; height: 44px; display: inline-grid; place-items: center;
+    cursor: pointer;
+}
+.uv-public-menu-button:hover, .uv-public-close:hover { background: #f4f2ee; }
+.uv-public-menu-button, .uv-public-overlay, .uv-public-drawer { display: none; }
+.uv-public-fallback { display: flex; align-items: center; gap: 16px; margin: 0 auto; padding: 14px 20px; max-width: 1440px; flex-wrap: wrap; min-height: 68px; }
+.uv-public-fallback img { display: block; width: 48px; height: 48px; }
+@media (min-width: 768px) and (max-width: 1023px) {
+    .uv-public-bar { gap: 10px; padding-inline: 12px; }
+    .uv-public-desktop { gap: 2px; font-size: 12px; }
+    .uv-public-link, .uv-public-signin { padding-inline: 8px; gap: 5px; }
+    .uv-public-symbol, .uv-public-header .uv-public-link svg, .uv-public-header .uv-public-symbol svg, .uv-public-signin svg { width: 18px; height: 18px; }
+}
+@media (max-width: 767px) {
+    .uv-public-bar { min-height: 62px; padding-block: 7px; }
+    .uv-public-brand img { width: 48px; height: 48px; }
+    .uv-public-desktop { display: none; }
+    .uv-public-menu-button { display: inline-grid; }
+    .uv-public-overlay { display: block; position: fixed; inset: 0; z-index: 60; background: rgb(12 11 10 / 50%); }
+    .uv-public-drawer {
+        display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0;
+        z-index: 61; width: min(320px, 88vw); height: 100vh; height: 100dvh;
+        background: #fff; box-shadow: 14px 0 50px #0002;
+        transform: translateX(-105%); visibility: hidden; pointer-events: none;
+        transition: transform .25s ease, visibility .25s; overflow: hidden;
+    }
+    .uv-public-drawer.translate-x-0 { transform: translateX(0); visibility: visible; pointer-events: auto; }
+    .uv-public-drawer-head { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #eeeae3; }
+    .uv-public-drawer-nav { display: flex; flex-direction: column; flex: 1; overflow: auto; overscroll-behavior: contain; gap: 5px; padding: 14px 14px max(20px, env(safe-area-inset-bottom)); }
+    .uv-public-auth { padding: 4px 6px 12px; }
+    .uv-public-auth .uv-public-signin { width: 100%; }
+    .uv-public-drawer .uv-public-link { gap: 14px; min-height: 50px; padding: 12px 15px; font-size: 14px; }
+    .uv-public-drawer .uv-public-link[aria-current="page"] { box-shadow: inset 3px 0 var(--uv-nav-accent); }
+    .uv-public-drawer-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid #eeeae3; }
+    .uv-public-selling { width: 100%; gap: 13px; background: #2b251d; min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .uv-public-drawer { transition: none; }
+}

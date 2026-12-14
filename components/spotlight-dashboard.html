@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
     <link rel="stylesheet" href="../stylesheet/spotlight.css">
     <script defer src="../javascript/spotlightApi.js"></script>
+    <script defer src="../javascript/spotlightMediaLibrary.js"></script>
+    <script defer src="../javascript/spotlightConfirm.js"></script>
+    <script defer src="../javascript/spotlightComposer.js"></script>
     <script defer src="../javascript/spotlightDashboard.js"></script>
 </head>
 <body>
@@ -35,7 +38,7 @@
             <p id="status" role="status" aria-live="polite">Loading Spotlight data…</p>
             <section class="quota panel" aria-label="Publication allowance">
                 <div><span class="eyebrow" id="plan">CURRENT PLAN</span><h2 id="remaining">—</h2><p>Publications remaining in your rolling 24-hour window.</p><div class="track" role="progressbar" aria-label="Publication allowance used" aria-valuemin="0" aria-valuemax="100" id="progress"><div id="bar"></div></div><p id="quota-note">Checking availability…</p></div>
-                <div class="quota-side"><span>Active advertisements</span><strong id="active">—</strong><button class="button primary" disabled title="Available in Phase 5.3"><i class="ri-add-line"></i> Create post</button><small>Publishing interface coming next</small></div>
+                <div class="quota-side"><span>Active advertisements</span><strong id="active">—</strong><button id="create-post" class="button primary" disabled><i class="ri-add-line"></i> Create post</button><small><span id="create-note">Checking availability…</span></small></div>
             </section>
             <section class="metrics" aria-label="Lifetime Spotlight analytics">
                 <article class="panel metric"><i class="ri-eye-line"></i><span>Qualified views</span><strong id="views">—</strong></article>
@@ -44,8 +47,25 @@
                 <article class="panel metric"><i class="ri-store-2-line"></i><span>Store visits</span><strong id="storeVisits">—</strong></article>
             </section>
             <section class="panel content"><div class="section-heading"><div><h2>Active posts</h2><p>Advertisements currently visible in Spotlight.</p></div><span class="tag">LIVE DATA</span></div><div id="posts" class="posts"><p>Loading advertisements…</p></div><button id="more" class="button secondary" hidden>Load more</button></section>
+            <section class="panel content local-library" aria-labelledby="local-library-heading">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">YOUR DEVICE</span>
+                        <h2 id="local-library-heading">Media library</h2>
+                        <p>Reuse saved images and videos without selecting them again.</p>
+                    </div>
+                    <span class="tag local-tag"><i class="ri-device-line" aria-hidden="true"></i> LOCAL ONLY</span>
+                </div>
+                <div class="local-storage-note">
+                    <i class="ri-information-line" aria-hidden="true"></i>
+                    <p>Saved in this browser, not online. Clearing site data or switching devices can make these files unavailable. Keep your original files.</p>
+                </div>
+                <p id="library-usage" class="library-usage" role="status" aria-live="polite">Checking saved media…</p>
+                <p id="library-status" role="status" aria-live="polite"></p>
+                <div id="library-items" class="library-items"></div>
+            </section>
             <section class="panel content"><h2>Lifetime performance</h2><p>Includes expired and deleted advertisements.</p><dl class="details"><div><dt>Published posts</dt><dd id="totalPosts">—</dd></div><div><dt>Impressions</dt><dd id="impressions">—</dd></div><div><dt>Shares</dt><dd id="shares">—</dd></div><div><dt>Product visits</dt><dd id="productVisits">—</dd></div></dl></section>
-            <footer>Media library, publication tools and full history will be added in the next stages.</footer>
+            <footer>Spotlight · Advertisements expire after 24 hours.</footer>
         </main>
     </div>
 </body>

@@ -4,8 +4,9 @@
     // Change this single value to the hosted API URL before deployment.
     const API = 'http://localhost:5000';
 
-    async function request(path) {
+    async function request(path, method = 'GET') {
         const response = await fetch(`${API}${path}`, {
+            method,
             credentials: 'include',
             cache: 'no-store',
             headers: { Accept: 'application/json' }
@@ -43,6 +44,7 @@
         getStore: userId => request(`/api/stores/${id(userId)}`),
         getQuota: async storeId => (await request(`/api/spotlight/quota/${id(storeId)}`)).quota,
         getAnalytics: async storeId => (await request(`/api/spotlight/manage/${id(storeId)}/analytics`)).analytics,
+        deletePost: (storeId, postId) => request(`/api/spotlight/manage/${id(storeId)}/posts/${id(postId)}`, 'DELETE'),
         getPosts: (storeId, cursor) => {
             const query = new URLSearchParams({ status: 'active', limit: '20' });
             if (cursor) query.set('cursor', cursor);

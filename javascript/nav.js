@@ -73,9 +73,25 @@ document.addEventListener('DOMContentLoaded', async function () {
               </div>
           `;
 
+          profileImg.tabIndex = 0;
+          profileImg.setAttribute('role', 'button');
+          profileImg.setAttribute('aria-label', 'Open account menu');
+          profileImg.setAttribute('aria-expanded', 'false');
+
+          profileImg.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  profileImg.click();
+              } else if (e.key === 'Escape') {
+                  dropdown.classList.add('hidden');
+                  profileImg.setAttribute('aria-expanded', 'false');
+              }
+          });
+
           profileImg.addEventListener('click', (e) => {
               e.stopPropagation();
               dropdown.classList.toggle('hidden');
+              profileImg.setAttribute('aria-expanded', String(!dropdown.classList.contains('hidden')));
           });
 
           dropdown.querySelector(`#logoutBtn${isMobile ? 'Mobile' : ''}`).addEventListener('click', async () => {
@@ -100,6 +116,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           document.addEventListener('click', (e) => {
               if (!profileWrapper.contains(e.target)) {
                   dropdown.classList.add('hidden');
+                  profileImg.setAttribute('aria-expanded', 'false');
               }
           });
 
@@ -174,14 +191,6 @@ document.addEventListener('DOMContentLoaded', async function () {
       }
 
     }
-
-        // Keep the blog navigation available in markup while it is inactive.
-        document.querySelectorAll('nav a').forEach(link => {
-            if (link.textContent.trim() === 'Blog' || link.querySelector('span')?.textContent.trim() === 'Blog') {
-                link.classList.add('hidden');
-                link.setAttribute('aria-hidden', 'true');
-            }
-        });
 
     // Intercept blog clicks in navbars while the blog page is still inactive.
     const inactiveBlogLinks = document.querySelectorAll(
@@ -572,12 +581,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadAllProducts();
     }
     
+    // Account navigation should not wait for recommendation requests.
+    const mobileAccountReady = updateMobileDashboardLink();
     loadRecentlyViewed();
     loadTrending();
     loadNewReleases();
     await loadMoreYouMayLike();   // must finish first so shownRecIds is filled
     await loadYouMightNeed();
-    await updateMobileDashboardLink();
+    await mobileAccountReady;
 });
 
 // ── WHATSAPP & UTILITIES (keep existing) ──────────
@@ -648,8 +659,17 @@ async function updateMobileDashboardLink() {
     const link = document.getElementById('mobileDashboardLink');
     const icon = document.getElementById('mobileDashboardIcon');
     const text = document.getElementById('mobileDashboardText');
-    
+
     if (!link || !icon || !text) return;
+
+    function setLink(href, label, name, legacyIcon) {
+        link.href = href;
+        text.textContent = label;
+        const updated = window.uvPublicNavigation?.setDashboardIcon(icon, name);
+        if (!updated) {
+            icon.className = legacyIcon;
+        }
+    }
 
     let user = null;
     try {
@@ -659,35 +679,33 @@ async function updateMobileDashboardLink() {
         console.error("Failed to parse user from localStorage:", err);
     }
 
-    // CASE 1: Not logged in → "Start Selling"
+    // CASE 1: Not logged in — preserve the existing Start Selling action.
     if (!user || !user.id) {
-        link.href = './components/login.html';
-        icon.className = 'fas fa-store-alt text-gray-500 group-hover:text-gray-700 text-sm';
-        text.textContent = 'Start Selling';
+        const returnTo = location.pathname + location.search + location.hash;
+        setLink(
+            '/components/login.html?returnTo=' + encodeURIComponent(returnTo),
+            'Start Selling',
+            'create',
+            'fas fa-store-alt text-gray-500 group-hover:text-gray-700 text-sm'
+        );
         return;
     }
 
-    // CASE 2: Logged in → check store status
+    // CASE 2: Logged in — use the existing store ownership endpoint.
     try {
         const res = await fetch(`http://localhost:5000/api/stores/${encodeURIComponent(user.id)}/exists`);
         const result = await res.json();
 
         if (result.hasStore) {
-            // Has store → "Dashboard"
-            link.href = './components/dashboard.html';
-            icon.className = 'fas fa-chart-pie text-gray-500 group-hover:text-gray-700 text-sm';
-            text.textContent = 'Dashboard';
+            setLink('/components/dashboard.html', 'Dashboard', 'dashboard',
+                'fas fa-chart-pie text-gray-500 group-hover:text-gray-700 text-sm');
         } else {
-            // No store → "Create Store"
-            link.href = './components/createStore.html';
-            icon.className = 'fas fa-plus-circle text-gray-500 group-hover:text-gray-700 text-sm';
-            text.textContent = 'Create Your Store';
+            setLink('/components/createStore.html', 'Create Your Store', 'create',
+                'fas fa-plus-circle text-gray-500 group-hover:text-gray-700 text-sm');
         }
     } catch (err) {
         console.error("Failed to check store existence:", err);
-        // Fallback: assume no store
-        link.href = './components/createStore.html';
-        icon.className = 'fas fa-plus-circle text-gray-500 group-hover:text-gray-700 text-sm';
-        text.textContent = 'Create Store';
+        setLink('/components/createStore.html', 'Create Store', 'create',
+            'fas fa-plus-circle text-gray-500 group-hover:text-gray-700 text-sm');
     }
 }

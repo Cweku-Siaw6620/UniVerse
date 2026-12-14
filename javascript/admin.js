@@ -27,7 +27,7 @@ const empty = (msg = 'No records found') => `<div class="empty">${esc(msg)}</div
 const listOrEmpty = (arr, fn, msg) => arr.length ? arr.map(fn).join('') : empty(msg);
 const columns = (headers, rows) => `<div class="table-wrap"><table class="data-table"><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${headers.length}">${empty()}</td></tr>`}</tbody></table></div>`;
 const row = cells => `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
-const navLabels = { overview: ['Overview', 'Overview dashboard', 'Your marketplace, at a glance. All metrics come from your UniVerse API.'], users: ['Users', 'User intelligence', 'Explore registered users, affiliation and marketplace participation.'], stores: ['Stores', 'Store directory', 'Understand sellers, subscriptions, listings and growth.'], products: ['Products', 'Product catalogue', 'Monitor marketplace listings, availability and visibility.'], plans: ['Subscriptions', 'Subscription analytics', 'Track free and paid stores and upcoming plan expirations.'], events: ['Activity & events', 'Engagement analytics', 'Explore product views, store views and WhatsApp interest.'] };
+const navLabels = { overview: ['Overview', 'Overview dashboard', 'Your marketplace, at a glance. All metrics come from your UniVerse API.'], users: ['Users', 'User intelligence', 'Explore registered users, affiliation and marketplace participation.'], stores: ['Stores', 'Store directory', 'Understand sellers, subscriptions, listings and growth.'], products: ['Products', 'Product catalogue', 'Monitor marketplace listings, availability and visibility.'], plans: ['Subscriptions', 'Subscription analytics', 'Track free and paid stores and upcoming plan expirations.'], events: ['Activity & events', 'Engagement analytics', 'Explore product views, store views and WhatsApp interest.'], spotlight: ['Spotlight', 'Spotlight moderation', 'Inspect advertisements, seller activity and moderation history.'] };
 async function api(path) {
     const r = await fetch(API_BASE + path, { credentials: 'include', headers: { Accept: 'application/json' } }); if (r.status === 401 || r.status === 403)
         throw Object.assign(new Error('Administrator access denied. Sign in with an authorised admin account.'), { auth: true }); if (!r.ok)
@@ -123,7 +123,17 @@ function render() {
 }
 async function navigate(page, force = false) {
     if (state.busy)
-        return; state.busy = true; state.page = page; state.search = ''; state.filter = 'all'; state.pageNo = 1; const [crumb, h1, description] = navLabels[page]; $('crumb').textContent = crumb; $('pageTitle').innerHTML = `${esc(h1.split(' ')[0])} <span class="heading-light">${esc(h1.split(' ').slice(1).join(' '))}</span>`; $('pageDescription').textContent = description; document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page)); closeMenu(); $('content').innerHTML = empty('Loading your data…'); try {
+        return; state.busy = true; window.adminSpotlight?.unmount(); state.page = page; $('exportBtn').hidden = page === 'spotlight'; state.search = ''; state.filter = 'all'; state.pageNo = 1; const [crumb, h1, description] = navLabels[page]; $('crumb').textContent = crumb; $('pageTitle').innerHTML = `${esc(h1.split(' ')[0])} <span class="heading-light">${esc(h1.split(' ').slice(1).join(' '))}</span>`; $('pageDescription').textContent = description; document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page)); closeMenu(); $('content').innerHTML = empty('Loading your data…'); try {
+            if (page === 'spotlight') {
+                disposeCharts();
+                showNotice('');
+                await window.adminSpotlight.mount($('content'), {
+                    apiBase: API_BASE,
+                    onConnection: setConnected,
+                    onUpdated: () => { $('updated').textContent = `Updated ${new Date().toLocaleTimeString('en-GH', { hour: '2-digit', minute: '2-digit' })}`; }
+                });
+                return;
+            }
             await load(page, force);
             render();
             $('updated').textContent = `Updated ${new Date().toLocaleTimeString('en-GH', { hour: '2-digit', minute: '2-digit' })}`;
@@ -137,13 +147,14 @@ async function navigate(page, force = false) {
     }
 }
 function csvExport() {
+    if (state.page === 'spotlight') return;
     const key = state.page; if (key === 'overview') {
         showNotice('Open a data directory (Users, Stores, Products, Subscriptions or Events) to export its records.');
         return;
     } const rows = rowsFor(key); const def = definitions[key]; const fields = { users: u => [u.name, u.email, u.university, u.affiliation, u.store?.storeName, u.createdAt], stores: s => [s.storeName, s.owner?.name || s.sellerName, s.storeCategory, s.productCount, s.plan, s.createdAt], products: p => [p.productName, p.storeId?.storeName, p.productCategory, p.productPrice, p.productStock, p.hidden ? 'Hidden' : p.featured ? 'Featured' : 'Listed'], plans: s => [s.storeName, s.owner?.name || s.sellerName, s.plan, s.planActivatedAt, s.planExpiresAt, s.planExpiresAt ? Math.ceil((new Date(s.planExpiresAt) - Date.now()) / 86400000) : ''], events: e => [e.type, e.storeId?.storeName, e.productId?.productName, e.createdAt] }; const quote = v => '"' + String(v ?? '').replace(/^[=+@\-\t\r]/, '\'$&').replace(/"/g, '""') + '"'; const csv = '\ufeff' + [def.headers, ...rows.map(fields[key])].map(r => r.map(quote).join(',')).join('\r\n'); const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = `universe-${key}-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function init() {
-    const now = new Date(); $('today').textContent = now.toLocaleDateString('en-GH', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase(); $('year').textContent = now.getFullYear(); $('openNav').onclick = () => { $('sidebar').classList.add('open'); $('scrim').classList.add('open'); }; $('closeNav').onclick = closeMenu; $('scrim').onclick = closeMenu; document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => navigate(b.dataset.page)); $('refresh').onclick = () => navigate(state.page, true); $('exportBtn').onclick = csvExport; $('logout').onclick = async () => {
+    const now = new Date(); $('today').textContent = now.toLocaleDateString('en-GH', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase(); $('year').textContent = now.getFullYear(); $('openNav').onclick = () => { $('sidebar').classList.add('open'); $('scrim').classList.add('open'); }; $('closeNav').onclick = closeMenu; $('scrim').onclick = closeMenu; document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => navigate(b.dataset.page)); $('refresh').onclick = () => state.page === 'spotlight' ? window.adminSpotlight.refresh() : navigate(state.page, true); $('exportBtn').onclick = csvExport; $('logout').onclick = async () => {
         try {
             await fetch(API_BASE + '/auth/logout', { method: 'POST', credentials: 'include' });
         }

@@ -1,0 +1,115 @@
+/* UniVerse shared mobile quick navigation — isolated from existing nav styles. */
+:root {
+    --uv-bottom-nav-height: 66px;
+    --uv-bottom-nav-space: calc(var(--uv-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+}
+
+.uv-bottom-nav { display: none; }
+
+@media (max-width: 767px) {
+    /* Normal pages get space for their footer and final controls.
+       Spotlight owns its viewport height and must not get body padding. */
+    html.uv-has-bottom-nav:not(.uv-spotlight-layout) body {
+        padding-bottom: var(--uv-bottom-nav-space);
+    }
+    html.uv-has-bottom-nav {
+        scroll-padding-bottom: var(--uv-bottom-nav-space);
+    }
+
+    .uv-bottom-nav {
+        --uv-nav-bg: #fff;
+        --uv-nav-text: #374151;
+        --uv-nav-active: #9b5b00;
+        --uv-nav-border: #e6e6e6;
+        position: fixed;
+        z-index: 40;
+        inset: auto 0 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        height: var(--uv-bottom-nav-space);
+        padding: 3px 3px calc(3px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--uv-nav-border);
+        background: var(--uv-nav-bg);
+        color: var(--uv-nav-text);
+        box-shadow: 0 -2px 16px rgb(0 0 0 / 6%);
+        font: 500 11px/1.2 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        box-sizing: border-box;
+    }
+    .uv-bottom-nav--dark {
+        --uv-nav-bg: #0b0b0b;
+        --uv-nav-text: #e6e6e6;
+        --uv-nav-active: #ffb000;
+        --uv-nav-border: #2b2b2b;
+        box-shadow: none;
+    }
+    .uv-bottom-nav *,
+    .uv-bottom-nav *::before,
+    .uv-bottom-nav *::after { box-sizing: border-box; }
+
+    .uv-bottom-nav__account { min-width: 0; height: 100%; }
+    .uv-bottom-nav .uv-bottom-nav__item {
+        appearance: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        padding: 2px 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: center;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+        cursor: pointer;
+    }
+    .uv-bottom-nav .uv-bottom-nav__item[aria-current="page"] {
+        color: var(--uv-nav-active);
+        font-weight: 750;
+    }
+    .uv-bottom-nav__item:focus-visible {
+        outline: 2px solid #ffb000;
+        outline-offset: -2px;
+    }
+    .uv-bottom-nav__item:disabled { cursor: default; opacity: .7; }
+    .uv-bottom-nav__symbol {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 34px;
+        height: 32px;
+    }
+    .uv-bottom-nav__symbol svg { display: block; width: 24px; height: 24px; }
+    .uv-bottom-nav__spotlight .uv-bottom-nav__symbol {
+        background: #ffb000;
+        color: #15110b;
+        border-radius: 10px;
+    }
+    .uv-bottom-nav__label {
+        display: block;
+        max-width: 100%;
+        font-size: clamp(9px, 2.8vw, 11px);
+        white-space: nowrap;
+    }
+    .uv-bottom-nav__account[data-state="loading"] .uv-bottom-nav__symbol {
+        animation: uv-nav-loading .9s linear infinite;
+    }
+
+    /* Move Kal and Rei up without touching their horizontal animations.
+       The existing companion CSS uses bottom: 20px. */
+    html.uv-has-bottom-nav #companion-container {
+        bottom: calc(20px + var(--uv-bottom-nav-space)) !important;
+    }
+
+    /* Keep the existing desktop/header hamburger menu above this bar.
+       Its own z-index and logic remain unchanged. */
+}
+@keyframes uv-nav-loading { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .uv-bottom-nav__account[data-state="loading"] .uv-bottom-nav__symbol { animation: none; }
+}

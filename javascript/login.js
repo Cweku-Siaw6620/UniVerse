@@ -1,3 +1,11 @@
+const previousPage = document.referrer;
+
+const redirectPage =
+    previousPage &&
+    new URL(previousPage).origin === window.location.origin
+        ? previousPage
+        : "/index.html";
+
 function handleGoogleLogin(response) {
       const idToken = response.credential;
 
@@ -18,7 +26,7 @@ function handleGoogleLogin(response) {
         }
         // Redirect to store dashboard or index
         setTimeout(() => {
-          window.location.href = "/index.html";
+          window.location.replace(redirectPage);
         }, 500);
 
       })

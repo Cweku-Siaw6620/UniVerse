@@ -15,6 +15,7 @@
                     <p>Images up to 5 MB. Videos up to 10 MB, 30 seconds and 720p.</p>
                     <label class="sp-field">Caption (optional)<textarea maxlength="250" rows="3" placeholder="What would you like to promote?"></textarea></label><div class="sp-count">0 / 250</div>
                     <label class="sp-field">Link a product (optional)<select><option value="">General store advertisement</option></select></label><p class="sp-products" role="status"></p>
+                    <label class="sp-save-local"><input type="checkbox" data-save-local checked><span><strong>Save media on this device</strong><small>Keep a private browser copy for manual reposting. This is separate from the 24-hour public advertisement.</small></span></label>
                     <div class="sp-notice"><i class="ri-time-line"></i><div><strong>24-hour visibility</strong><p>Your advertisement automatically expires 24 hours after publication.</p></div></div>
                     <p class="sp-error" role="alert"></p><div class="sp-progress" hidden><progress max="100"></progress><p role="status"></p></div>
                 </div>
@@ -22,12 +23,12 @@
             </form>`;
         document.body.append(dialog);
         const $ = selector => dialog.querySelector(selector);
-        const form = $('form'), input = $('input'), caption = $('textarea'), products = $('select');
+        const form = $('form'), input = $('input[type=file]'), saveLocal = $('[data-save-local]'), caption = $('textarea'), products = $('select');
         const preview = $('.sp-preview'), submit = $('[type=submit]'), progress = $('.sp-progress');
-        let storeId, file, url, generation = 0, session = 0, uploading = false, checking = false, uncertain = false;
+        let storeId, localScope, file, url, generation = 0, session = 0, uploading = false, checking = false, uncertain = false, loadingProducts = false;
         function controls() {
-            submit.disabled = uploading || checking || !file || uncertain;
-            for (const el of [input, caption, products, ...dialog.querySelectorAll('[data-close]')]) el.disabled = uploading;
+            submit.disabled = uploading || checking || loadingProducts || !file || uncertain;
+            for (const el of [input, saveLocal, caption, products, ...dialog.querySelectorAll('[data-close]')]) el.disabled = uploading;
         }
         function clearMedia() {
             generation++;
@@ -82,12 +83,16 @@
         drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('dragging'); select(Array.from(e.dataTransfer.files)); });
         form.addEventListener('submit', async e => {
             e.preventDefault();
-            if (uploading || checking || !file || uncertain) return;
+            if (uploading || checking || loadingProducts || !file || uncertain) return;
             uploading = true; controls(); $('.sp-error').textContent = '';
             progress.hidden = false; $('progress').removeAttribute('value'); $('.sp-progress p').textContent = 'Checking publication allowance…';
-            let post;
+            let post, localMessage = '';
             try {
                 const quota = await api.getQuota(storeId);
+                if (quota.suspended) {
+                    const until = quota.suspendedUntil ? ' until ' + new Date(quota.suspendedUntil).toLocaleString('en-GH') : '';
+                    throw new Error('Spotlight publishing is suspended' + until + '.');
+                }
                 if (!quota.canPublish) throw new Error('Publication allowance unavailable. Try again when a slot opens.');
                 const data = new FormData(); data.append('media', file); data.append('caption', caption.value.trim());
                 if (products.value) data.append('productId', products.value);
@@ -101,26 +106,51 @@
                     if (!error.status || error.status >= 500 || error.status === 201) uncertain = true;
                     throw error;
                 }
+
+                // Publication has already succeeded. A local failure must not
+                // turn a successful upload into a failed publication.
+                if (saveLocal.checked) {
+                    $('.sp-progress p').textContent = 'Published. Saving a copy on this device…';
+                    try {
+                        await window.spotlightMediaLibrary.save(localScope, file, caption.value.trim(), products.value);
+                        localMessage = 'Media saved on this device.';
+                    } catch (error) {
+                        localMessage = 'Published successfully, but local copy could not be saved: ' + error.message;
+                    }
+                }
             } catch (error) {
                 $('.sp-error').textContent = error.message + (uncertain ? ' Close this window and refresh the dashboard before attempting another publication.' : '');
             } finally { uploading = false; progress.hidden = true; controls(); }
-            if (post) { dialog.close(); await onPublished?.(post); }
+            if (post) { dialog.close(); await onPublished?.(post, localMessage); }
         });
-        async function open(id) {
+        async function open(id, scope, saved = null) {
             if (dialog.open) return;
-            storeId = id; const token = ++session;
-            clearMedia(); form.reset(); uncertain = false;
+            storeId = id; localScope = scope; const token = ++session;
+            clearMedia(); form.reset(); uncertain = false; loadingProducts = true;
             $('.sp-count').textContent = '0 / 250'; $('.sp-error').textContent = '';
             products.replaceChildren(new Option('General store advertisement', ''));
             $('.sp-products').textContent = 'Loading products…'; controls();
+            dialog.querySelector('h2').textContent = saved ? 'Repost saved media' : 'Create Spotlight post';
+            submit.textContent = saved ? 'Publish again' : 'Publish advertisement';
+            if (saved) {
+                caption.value = saved.caption || '';
+                $('.sp-count').textContent = `${caption.value.length} / 250`;
+            }
             dialog.showModal(); document.body.classList.add('sp-modal-open');
+            if (saved) select([window.spotlightMediaLibrary.toFile(saved)]);
             try {
                 const list = await api.getProducts(id);
                 if (token !== session || !dialog.open) return;
                 if (!Array.isArray(list)) throw new Error('Invalid product response');
                 for (const product of list) if (product._id) products.add(new Option(product.productName || 'Unnamed product', product._id));
-                $('.sp-products').textContent = list.length ? '' : 'No products available. You can still promote your store.';
+                if (saved?.productId && Array.from(products.options).some(option => option.value === saved.productId)) {
+                    products.value = saved.productId;
+                } 
+                $('.sp-products').textContent = saved?.productId && products.value !== saved.productId
+                    ? 'Previously linked product is unavailable. Choose another product or publish a general advertisement.'
+                    : list.length ? '' : 'No products available. You can still promote your store.';
             } catch { if (token === session && dialog.open) $('.sp-products').textContent = 'Products unavailable. You can still publish a general store advertisement.'; }
+            finally { if (token === session && dialog.open) { loadingProducts = false; controls(); } }
         }
         return { open, isOpen: () => dialog.open };
     }
