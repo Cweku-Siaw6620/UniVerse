@@ -74,10 +74,21 @@
     }
 
     function shareLink(post) {
-        const url = new URL('/spotlight.html', location.origin);
-        url.searchParams.set('post', post.id);
-        return url.href;
+        // Keep the existing API configuration. Local tests continue through
+        // localhost; a clean public domain is enabled only after its rewrite.
+        const local = ['localhost', '127.0.0.1', '[::1]']
+            .includes(location.hostname);
+        const preferred = document.querySelector(
+            'meta[name="uv-spotlight-share-base"]'
+        )?.content;
+        const base = !local && preferred ? preferred : API;
+
+        return new URL(
+            '/spotlight/' + encodeURIComponent(post.id),
+            base
+        ).href;
     }
+
 
     function getVisitor() {
         try {
@@ -331,7 +342,23 @@
         card.like.addEventListener('click', () => toggleLike(card));
         updateLike(card);
         const phone = getWhatsAppNumber(post.store?.sellerNumber);
-        const whatsapp = makeAction('whatsapp', 'Chat', phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hello! I saw your advertisement on UniVerse Spotlight and would like to know more. ' + shareLink(post)) : null);
+
+        const message = [
+            `Hello ${post.store?.storeName || 'there'},`,
+            '',
+            'I saw your advertisement on UniVerse Spotlight and would like to know more about it.',
+            '',
+            shareLink(post)
+        ].join('\n');
+
+        const whatsapp = makeAction(
+            'whatsapp',
+            'Chat',
+            phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+                : null
+        );
+        
         if (phone) {
             whatsapp.target = '_blank';
             whatsapp.rel = 'noopener noreferrer';
